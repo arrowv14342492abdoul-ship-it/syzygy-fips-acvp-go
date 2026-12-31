@@ -1,0 +1,24 @@
+name: CI — syzygy-fips-acvp-go
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+      - name: Run go vet
+        run: go vet ./...
+      - name: Run go test with race detector
+        run: go test -race -v ./...
+      - name: Build CLI binary
+        run: go build ./cmd/fips-acvp-go
